@@ -21,11 +21,11 @@ export default function StudioClient() {
   const [storyboard, setStoryboard] = useState<Storyboard | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [generated, setGenerated] = useState(false);
+  const [generated, setGenerated] = useState(false);\n  const [rendering, setRendering] = useState(false);
   const scenes = useMemo(() => storyboard?.scenes ?? starterScenes, [storyboard]);
   const totalSeconds = scenes.reduce((sum, scene) => sum + scene.durationSeconds, 0);
 
-  async function generate() {
+  async function exportVideo() {\n    if (!storyboard || rendering) return;\n    setRendering(true);\n    setError("");\n    try {\n      const response = await fetch("/api/render", {\n        method: "POST",\n        headers: { "Content-Type": "application/json" },\n        body: JSON.stringify(storyboard)\n      });\n      if (!response.ok) {\n        const data = await response.json() as { error?: string };\n        throw new Error(data.error || "MP4 export failed.");\n      }\n      const video = await response.blob();\n      const url = URL.createObjectURL(video);\n      const link = document.createElement("a");\n      link.href = url;\n      link.download = `${storyboard.title.replace(/[^a-z0-9-_]+/gi, "-").slice(0, 60) || "ai-motion-video"}.mp4`;\n      document.body.appendChild(link);\n      link.click();\n      link.remove();\n      URL.revokeObjectURL(url);\n    } catch (cause) {\n      setError(cause instanceof Error ? cause.message : "Unexpected render error.");\n    } finally {\n      setRendering(false);\n    }\n  }\n\n  async function generate() {
     if (prompt.trim().length < 8 || loading) return;
     setLoading(true);
     setError("");
@@ -75,7 +75,7 @@ export default function StudioClient() {
               <button className="primary-btn" onClick={generate} disabled={loading || prompt.trim().length < 8} style={{opacity:loading ? .7 : 1}}>
                 {loading ? "✦  DIRECTOR IS CREATING STORYBOARD..." : "✦  GENERATE AI STORYBOARD"}
               </button>
-              {error && <p role="alert" style={{color:"#fca5a5",fontSize:12,lineHeight:1.6,marginTop:10}}>{error}</p>}
+              <button className="primary-btn" onClick={exportVideo} disabled={!storyboard || rendering} style={{marginTop:10,opacity:!storyboard || rendering ? .55 : 1,background:"#263a2b"}}>\n                {rendering ? "◌  RENDERING MP4... PLEASE WAIT" : "↓  EXPORT VIDEO · MP4"}\n              </button>\n              {error && <p role="alert" style={{color:"#fca5a5",fontSize:12,lineHeight:1.6,marginTop:10}}>{error}</p>}
             </div>
           </section>
           <aside className="panel">
@@ -98,11 +98,11 @@ export default function StudioClient() {
             </div>
             <div className="section">
               <div className="field-label">Engine modules</div>
-              <div style={{display:"flex",flexWrap:"wrap",gap:7}}>{["Gemini AI Director","Zod Storyboard Schema","Remotion Player","Motion for React","MP4 renderer · next"].map((item)=><span className="tag" key={item}>{item}</span>)}</div>
+              <div style={{display:"flex",flexWrap:"wrap",gap:7}}>{["Gemini AI Director","Zod Storyboard Schema","Remotion Player","Motion for React","MP4 export · Remotion renderer"].map((item)=><span className="tag" key={item}>{item}</span>)}</div>
             </div>
           </aside>
         </div>
-        <div className="footer-note">V0.2 AI DIRECTOR · GEMINI GENERATES VALIDATED STORYBOARD JSON. SCENE-SPECIFIC VISUAL RENDERING AND SERVER MP4 EXPORT ARE NEXT.</div>
+        <div className="footer-note">AI MOTION STUDIO · GEMINI STORYBOARD · PROCEDURAL SCENE ENGINE · SERVER-SIDE MP4 EXPORT.</div>
       </div>
     </main>
   );
