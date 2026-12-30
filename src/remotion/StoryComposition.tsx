@@ -1,6 +1,7 @@
 import React from "react";
 import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import type { MotionScene } from "@/lib/storyboard/schema";
+import { HouseBuildVisual } from "./HouseBuildVisual";
 
 export type StoryProps = { title: string; subtitle: string; scenes?: MotionScene[] };
 
@@ -29,6 +30,8 @@ export const StoryComposition: React.FC<StoryProps> = ({ title, subtitle, scenes
     sceneStart += durations[index];
   }
   const scene = safeScenes[sceneIndex];
+  const projectText = [title, subtitle, ...safeScenes.flatMap((item) => [item.title, item.description, item.visualDirection])].join(" ").toLowerCase();
+  const isHouseBuild = /house|home|construction|build|building|rumah|bangun|pembangunan|tanah kosong|fondasi|pondasi/.test(projectText);
   const localFrame = frame - sceneStart;
   const sceneFrames = durations[sceneIndex];
   const progress = interpolate(frame, [0, Math.max(1, totalFrames)], [0, 1], { extrapolateRight: "clamp" });
@@ -47,6 +50,7 @@ export const StoryComposition: React.FC<StoryProps> = ({ title, subtitle, scenes
       <AbsoluteFill style={{ background: `radial-gradient(circle at 72% 34%, ${accent}33, transparent 34%), radial-gradient(circle at 20% 80%, ${secondary}22, transparent 36%)`, transform: `scale(${cameraScale}) translate(${cameraX}px, ${cameraY}px)` }} />
       <div style={{ position: "absolute", inset: 0, opacity: 0.12, backgroundImage: "linear-gradient(rgba(255,255,255,.12) 1px, transparent 1px),linear-gradient(90deg,rgba(255,255,255,.12) 1px,transparent 1px)", backgroundSize: "48px 48px" }} />
       <div style={{ position: "absolute", width: width * 0.43, height: width * 0.43, borderRadius: "50%", border: `1px solid ${accent}66`, right: -width * 0.08, top: height * 0.04, transform: `scale(${scale})`, boxShadow: `0 0 100px ${accent}${Math.round(glow * 100).toString(16).padStart(2, "0")}` }} />
+      {isHouseBuild && <HouseBuildVisual sceneIndex={sceneIndex} sceneCount={safeScenes.length} accent={accent} secondary={secondary} />}
       <div style={{ position: "absolute", left: "9%", top: "15%", opacity: enter * exit, transform: `translateY(${(1 - enter) * 42 + movement * (1 - enter)}px)`, maxWidth: "78%" }}>
         <div style={{ color: accent, fontSize: width * 0.014, letterSpacing: ".24em", textTransform: "uppercase", marginBottom: 24 }}>AI MOTION STUDIO · SCENE {String(sceneIndex + 1).padStart(2, "0")}</div>
         <div style={{ fontSize: width * 0.058, fontWeight: 800, lineHeight: 1.04, letterSpacing: "-.055em" }}>{scene.title}</div>
