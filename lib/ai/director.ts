@@ -18,7 +18,7 @@ export async function createStoryboard(prompt: string): Promise<Storyboard> {
   }
 
   const model = process.env.GEMINI_MODEL || DEFAULT_MODEL;
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 
   const instruction = [
     "You are the AI Director for a professional motion design studio.",
@@ -50,7 +50,7 @@ export async function createStoryboard(prompt: string): Promise<Storyboard> {
 
   const response = await fetch(endpoint, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: instruction }] },
       contents: [{ role: "user", parts: [{ text: prompt }] }],
