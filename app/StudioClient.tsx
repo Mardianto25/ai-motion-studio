@@ -65,7 +65,7 @@ export default function StudioClient() {
             <div className="panel-head"><span><i className="dot" />LIVE CANVAS</span><span className="tag">1920 × 1080 · 30 FPS</span></div>
             <div className="preview-wrap">
               <div className="preview-frame">
-                <Player component={StoryComposition} inputProps={{title, subtitle}} durationInFrames={240} compositionWidth={1920} compositionHeight={1080} fps={30} style={{width:"100%",height:"100%"}} controls autoPlay loop />
+                <Player component={StoryComposition} inputProps={{title, subtitle, scenes}} durationInFrames={Math.max(1, totalSeconds * 30)} compositionWidth={1920} compositionHeight={1080} fps={30} style={{width:"100%",height:"100%"}} controls autoPlay loop />
               </div>
               <div className="preview-controls"><span>REMOTION PLAYER</span><span>{totalSeconds.toFixed(0)} SECONDS · STORYBOARD</span><span>{generated ? "AI STORYBOARD" : "STARTER PREVIEW"}</span></div>
             </div>
