@@ -1,0 +1,31 @@
+{
+  "name": "ai-motion-studio",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "studio": "remotion studio src/remotion/index.ts",
+    "render:demo": "remotion render src/remotion/index.ts MotionDemo out/motion-demo.mp4"
+  },
+  "dependencies": {
+    "@remotion/player": "4.0.552",
+    "motion": "^12.23.24",
+    "next": "^15.5.9",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "remotion": "4.0.552",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@remotion/cli": "4.0.552",
+    "@types/node": "^22.18.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "eslint": "^9.35.0",
+    "eslint-config-next": "^15.5.9",
+    "typescript": "^5.9.2"
+  }
+}
