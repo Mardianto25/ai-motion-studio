@@ -31,10 +31,13 @@ export async function POST(request: NextRequest) {
         input: [{ type: "text", text: input.prompt.trim() }],
         response_format: {
           type: "video",
-          delivery: "uri",
+          delivery: "inline",
           duration: "8s",
           resolution: "720p",
           aspect_ratio: aspectRatio
+        },
+        generation_config: {
+          video_config: { task: "text_to_video" }
         },
         background: true,
         store: true,
