@@ -1,0 +1,1 @@
+export const motionEase = (t: number) => 1 - Math.pow(1 - t, 3);
