@@ -3,8 +3,12 @@ import { StoryboardSchema, type Storyboard } from "@/lib/storyboard/schema";
 const DEFAULT_MODEL = "gemini-2.5-flash";
 
 function extractJson(text: string): unknown {
-  const cleaned = text.trim().replace(/^\`\`\`(?:json)?\s*/i, "").replace(/\s*\`\`\`$/, "");
-  return JSON.parse(cleaned);
+  const start = text.indexOf("{");
+  const end = text.lastIndexOf("}");
+  if (start < 0 || end < start) {
+    throw new Error("Gemini response did not contain a JSON object.");
+  }
+  return JSON.parse(text.slice(start, end + 1));
 }
 
 export async function createStoryboard(prompt: string): Promise<Storyboard> {
