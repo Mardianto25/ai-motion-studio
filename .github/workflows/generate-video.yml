@@ -1,0 +1,77 @@
+name: Generate AI Video
+
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: "Describe the video to generate"
+        required: true
+        type: string
+      aspect_ratio:
+        description: "Video format"
+        required: true
+        default: "16:9"
+        type: choice
+        options:
+          - "16:9"
+          - "9:16"
+      duration:
+        description: "Duration in seconds (3-15)"
+        required: true
+        default: "8"
+        type: choice
+        options:
+          - "5"
+          - "8"
+          - "10"
+          - "12"
+          - "15"
+      resolution:
+        description: "Output resolution"
+        required: true
+        default: "720p"
+        type: choice
+        options:
+          - "360p"
+          - "720p"
+          - "1080p"
+          - "4k"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: generate-ai-video
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    name: Generate video with Gemini Omni
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Generate video
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_VIDEO_MODEL: ${{ vars.GEMINI_VIDEO_MODEL }}
+          VIDEO_PROMPT: ${{ inputs.prompt }}
+          VIDEO_ASPECT_RATIO: ${{ inputs.aspect_ratio }}
+          VIDEO_DURATION: ${{ inputs.duration }}
+          VIDEO_RESOLUTION: ${{ inputs.resolution }}
+        run: node scripts/generate-video.mjs
+
+      - name: Upload generated MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-motion-video-${{ github.run_number }}
+          path: artifacts/generated-video.mp4
+          if-no-files-found: error
+          retention-days: 14
