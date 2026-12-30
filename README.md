@@ -2,16 +2,14 @@
 
 An extensible prompt-to-animation workspace built with Next.js, React, Motion for React, and Remotion.
 
-## Current foundation (v0.1)
+## Current foundation (v0.2)
 
 - Next.js App Router + TypeScript
-- Interactive studio dashboard
-- Remotion Player embedded in the browser
-- Deterministic prompt-to-concept storyboard preview
-- First frame-accurate 1920x1080, 30 FPS Remotion composition
-- Motion for React UI transitions
-
-> The current prompt action is a local deterministic prototype. It does not call Gemini yet.
+- Interactive studio dashboard with Remotion Player
+- Gemini AI Director API route (server-side key only)
+- Zod-validated storyboard contract
+- Structured scenes with camera, motion, visual direction, and duration
+- Starter preview when no AI storyboard has been generated
 
 ## Requirements
 
@@ -22,10 +20,42 @@ An extensible prompt-to-animation workspace built with Next.js, React, Motion fo
 
 ```bash
 npm install
+cp .env.example .env.local
+```
+
+Set `GEMINI_API_KEY` in `.env.local`, then run:
+
+```bash
 npm run dev
 ```
 
 Open http://localhost:3000.
+
+## AI Director API
+
+`POST /api/storyboard`
+
+Request:
+
+```json
+{ "prompt": "Create a cinematic animation about a house being built from an empty plot." }
+```
+
+Success response:
+
+```json
+{
+  "storyboard": {
+    "title": "A Home Takes Shape",
+    "summary": "A visual journey from an empty plot to a finished home.",
+    "style": "Cinematic architectural motion graphics",
+    "aspectRatio": "16:9",
+    "scenes": []
+  }
+}
+```
+
+The API validates prompt length, keeps the Gemini key on the server, requests JSON output, and validates the generated storyboard before returning it.
 
 ## Remotion Studio and rendering
 
@@ -36,24 +66,20 @@ npm run render:demo
 
 The demo render is written to `out/motion-demo.mp4`.
 
-## Environment
-
-Copy `.env.example` to `.env.local` when configuring AI features. Never commit API keys.
-
 ## Roadmap
 
-1. AI Director: prompt parsing and structured storyboard generation (Gemini provider).
-2. Scene engine: reusable scene types, camera moves, transitions, and keyframes.
-3. Asset and character library with consistent visual identity.
-4. Timeline editor and editable scene properties.
-5. Audio, narration, captions, and beat synchronization.
-6. Server-side MP4 rendering jobs and export management.
-7. Automation and deployment workflows.
+1. [x] AI Director and validated storyboard generation.
+2. [ ] Scene renderer with camera moves, transitions, and keyframes.
+3. [ ] Asset and character library with consistent visual identity.
+4. [ ] Timeline editor and editable scene properties.
+5. [ ] Audio, narration, captions, and beat synchronization.
+6. [ ] Server-side MP4 rendering jobs and export management.
+7. [ ] Automation and deployment workflows.
 
 ## Architecture principles
 
 - Keep story data separate from rendering components.
 - Use deterministic frame-based animation for export.
-- Keep AI providers behind a server-side adapter.
+- Keep AI providers behind server-side adapters.
 - Validate generated story data before rendering.
 - Never expose provider API keys in browser code.
