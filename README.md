@@ -57,6 +57,26 @@ Success response:
 
 The API validates prompt length, keeps the Gemini key on the server, requests JSON output, and validates the generated storyboard before returning it.
 
+## AI video generation
+
+The studio can generate an 8-second, 720p video clip with Gemini Omni through the Gemini Interactions API. The API key stays on the server.
+
+Configure these values in `.env.local` or your deployment environment:
+
+```env
+GEMINI_API_KEY=your_google_ai_studio_key
+GEMINI_VIDEO_MODEL=gemini-omni-1.2-flash
+```
+
+The video-generation model requires access to Gemini Omni video generation and may require a paid Gemini API tier or available video quota. Each request generates one 8-second clip; this is separate from the Remotion storyboard MP4 export. The studio supports 16:9 and 9:16 output.
+
+API routes:
+- `POST /api/video` starts a background video-generation interaction.
+- `GET /api/video?id=<interaction-id>` checks its status.
+- `GET /api/video/download?id=<interaction-id>` streams the completed MP4.
+
+Do not expose `GEMINI_API_KEY` in client-side code or commit it to Git.
+
 ## Remotion Studio and rendering
 
 ```bash
