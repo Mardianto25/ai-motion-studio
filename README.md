@@ -77,6 +77,18 @@ API routes:
 
 Do not expose `GEMINI_API_KEY` in client-side code or commit it to Git.
 
+## Generate AI video with GitHub Actions
+
+1. Add a repository Actions secret named `GEMINI_API_KEY` (Settings → Secrets and variables → Actions → New repository secret).
+2. Optional: add an Actions variable named `GEMINI_VIDEO_MODEL`. The default is `gemini-omni-1.2-flash`.
+3. Open Actions → **Generate AI Video** → Run workflow.
+4. Enter the prompt and choose aspect ratio, duration, and resolution.
+5. Download the generated MP4 from the workflow run's **Artifacts** section.
+
+The workflow runs manually via `workflow_dispatch`, uses `scripts/generate-video.mjs`, polls Gemini until completion (up to 20 minutes), and uploads `generated-video.mp4` as an artifact for 14 days. The Gemini API key is read only from GitHub Actions secrets and is never committed to the repository.
+
+The selected Gemini model and API account must have video-generation access and sufficient quota. Higher resolutions and longer durations can cost more and take longer. Gemini Omni supports 3–15 second clips, 16:9 or 9:16, and resolutions up to 4K; actual availability depends on the model and account.
+
 ## Remotion Studio and rendering
 
 ```bash
