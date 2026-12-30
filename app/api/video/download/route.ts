@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
       status: 200,
       headers: {
         "Content-Type": video.headers.get("Content-Type") || "video/mp4",
-        "Content-Disposition": 'attachment; filename="ai-motion-studio.mp4"',
+        "Content-Disposition": 'inline; filename="ai-motion-studio.mp4"',
         "Cache-Control": "no-store"
       }
     });
